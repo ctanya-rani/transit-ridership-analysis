@@ -19,74 +19,102 @@
 body {
   margin: 0; background: var(--page); color: var(--text-primary);
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  font-size: 14px; line-height: 1.45;
+  font-size: 14px; line-height: 1.45; transition: background-color 0.2s, color 0.2s;
 }
 
-main { max-width: 1080px; margin: 0 auto; padding: 24px 20px 48px; }
-h1 { font-size: 28px; margin: 0 0 8px; font-weight: 700; }
-h2 { font-size: 15px; font-weight: 600; margin: 0 0 4px; }
-.subtitle { color: var(--text-secondary); margin: 0 0 20px; }
+main { max-width: 1080px; margin: 0 auto; padding: 32px 20px 56px; }
+h1 { font-size: 36px; margin: 0 0 12px; font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 16px; font-weight: 600; margin: 0 0 8px; }
+.subtitle { color: var(--text-secondary); margin: 0 0 24px; font-size: 15px; line-height: 1.5; }
 
 .section {
   background: var(--surface-1); border: 1px solid var(--border);
-  border-radius: 10px; padding: 20px; margin-bottom: 20px;
+  border-radius: 10px; padding: 24px; margin-bottom: 28px; transition: border-color 0.2s;
 }
 
 .upload-area {
-  border: 2px dashed var(--border); border-radius: 10px; padding: 40px 20px;
-  text-align: center; cursor: pointer; transition: all 0.2s;
+  border: 2px dashed var(--border); border-radius: 10px; padding: 48px 24px;
+  text-align: center; cursor: pointer; transition: all 0.2s ease-out;
 }
-.upload-area:hover, .upload-area:focus-visible {
-  background: rgba(42, 120, 214, 0.05); outline: none;
+.upload-area:hover {
+  background: rgba(42, 120, 214, 0.04); border-color: rgba(42, 120, 214, 0.3);
 }
-.upload-area.drag { background: rgba(42, 120, 214, 0.1); }
+.upload-area:focus-visible {
+  outline: 2px solid #2a78d6; outline-offset: 2px; border-color: #2a78d6;
+}
+.upload-area.drag { background: rgba(42, 120, 214, 0.08); border-color: #2a78d6; }
 
 input[type="file"] { display: none; }
 
 button {
   background: #2a78d6; color: white; border: none; border-radius: 6px;
-  padding: 10px 16px; font-size: 14px; font-weight: 600; cursor: pointer;
-  transition: opacity 0.2s;
+  padding: 12px 18px; font-size: 14px; font-weight: 600; cursor: pointer;
+  transition: background-color 0.2s ease-out, box-shadow 0.2s ease-out;
+  position: relative;
 }
-button:hover { opacity: 0.9; }
+button:hover:not(:disabled) {
+  background: #2066ba;
+}
+button:active:not(:disabled) {
+  background: #1a4d96;
+  transform: scale(0.99);
+}
+button:focus-visible {
+  outline: 2px solid #2a78d6; outline-offset: 2px;
+}
 button:disabled { opacity: 0.5; cursor: not-allowed; }
 button.btn-secondary {
   background: transparent; color: var(--text-primary);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border); transition: all 0.2s ease-out;
+}
+button.btn-secondary:hover:not(:disabled) {
+  background: rgba(42, 120, 214, 0.06); border-color: #2a78d6;
 }
 
 .progress {
-  width: 100%; height: 4px; background: var(--grid); border-radius: 2px;
-  overflow: hidden; margin: 12px 0;
+  width: 100%; height: 3px; background: var(--grid); border-radius: 2px;
+  overflow: hidden; margin: 16px 0;
 }
 .progress-bar {
-  height: 100%; background: #2a78d6; animation: pulse 1.5s infinite;
+  height: 100%; background: linear-gradient(90deg, #2a78d6, #1e5bb8);
+  animation: pulse 1.8s ease-in-out infinite;
 }
-@keyframes pulse { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
+@keyframes pulse {
+  0%, 100% { opacity: 0.8; }
+  50% { opacity: 1; }
+}
 
 .error {
-  background: var(--danger-bg); color: var(--danger-text); padding: 12px 16px;
-  border-radius: 6px; margin: 12px 0; border-left: 4px solid var(--danger-border);
+  background: var(--danger-bg); color: var(--danger-text); padding: 14px 16px;
+  border-radius: 6px; margin: 16px 0; border-left: 4px solid var(--danger-border);
+  animation: slideIn 0.3s ease-out;
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .dashboard-toolbar {
-  display: flex; gap: 10px; margin-bottom: 12px; position: sticky; top: 0;
-  padding: 10px 0; background: var(--page); z-index: 10;
+  display: flex; gap: 12px; margin-bottom: 20px; position: sticky; top: 0;
+  padding: 12px 0; background: var(--page); z-index: 10; border-bottom: 1px solid var(--border);
 }
 .dashboard-frame {
   width: 100%; border: 1px solid var(--border); border-radius: 10px;
   display: block; min-height: 400px; background: var(--surface-1);
+  transition: border-color 0.2s;
 }
 
 footer {
-  color: var(--text-secondary); font-size: 12px; margin-top: 12px;
-  line-height: 1.5;
+  color: var(--text-secondary); font-size: 12px; margin-top: 32px;
+  line-height: 1.6; opacity: 0.9;
 }
 
 @media (max-width: 640px) {
-  main { padding: 16px 12px 32px; }
-  h1 { font-size: 22px; }
-  .section { padding: 14px; }
-  .upload-area { padding: 28px 14px; }
-  .dashboard-toolbar { flex-wrap: wrap; }
+  main { padding: 24px 16px 40px; }
+  h1 { font-size: 28px; margin-bottom: 8px; }
+  h2 { font-size: 15px; }
+  .section { padding: 18px; margin-bottom: 20px; }
+  .upload-area { padding: 36px 18px; }
+  .dashboard-toolbar { flex-wrap: wrap; padding: 10px 0; }
+  button { padding: 10px 16px; font-size: 13px; }
 }
