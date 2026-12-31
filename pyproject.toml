@@ -1,19 +1,16 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "transit-analytics"
-version = "0.1.0"
-description = "Transit ridership analytics on GTFS data (modeled on Seattle Sound Transit)"
+version = "1.0.0"
+description = "How Chicago transit ridership recovered since 2019, from CTA open data"
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "MIT" }
+license = "MIT"
 authors = [{ name = "Tanya Rani" }]
-keywords = ["gtfs", "transit", "ridership", "analytics"]
-
-[project.scripts]
-transit-analytics = "transit_analytics.cli:main"
+keywords = ["gtfs", "transit", "ridership", "chicago"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

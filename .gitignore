@@ -6,11 +6,8 @@ build/
 dist/
 .venv/
 
-# Generated data and outputs
-demo/
-*.db
-*.sqlite
-dashboard.html
+# Downloaded source data
+data/raw/
 
 # Tooling
 .pytest_cache/

@@ -1,143 +1,67 @@
-# Transit Ridership Analytics
+# Chicago's weekends are back on transit. Its weekdays aren't.
 
-Ridership analytics on open [GTFS](https://gtfs.org/) data — pure Python,
-zero runtime dependencies, SQLite-backed, with a terminal report and a
-self-contained HTML dashboard (light/dark, interactive tooltips, no CDN).
+A data story about which L stations and bus routes got their riders back since
+2019, built from Chicago Transit Authority (CTA) daily ridership and the
+current GTFS timetable.
 
-Ships with a synthetic sample feed **modeled on Seattle's Sound Transit
-network** (Link 1 Line and 2 Line, Sounder N/S Lines, six ST Express
-routes), so the whole pipeline runs offline out of the box. Any real GTFS
-feed — Sound Transit, Amsterdam GVB via [ovapi.nl](http://gtfs.ovapi.nl/),
-or any other agency — ingests through the same path.
+![The page's headline figures](docs/screenshot.png)
 
-## Quick start
+## Findings (January–October 2026 vs the same months of 2019)
 
-### Local
+| | Weekday | Saturday | Sunday |
+|---|---|---|---|
+| Bus | 84% | 100% | 106% |
+| L trains | 64% | 90% | 92% |
 
-```bash
-pip install -e .
-transit-analytics demo          # full pipeline into ./demo/
-open demo/dashboard.html
-```
+- 2 of 142 comparable L stations match their 2019 weekday entries. On Saturdays, 40 do.
+- The Blue Line's Forest Park branch kept 48% of its weekday entries, and has the seven hardest-hit stations.
+- 13 bus routes are in the busiest third by boardings per service hour, yet run
+  every 12 minutes or worse at midday.
 
-The demo builds the sample feed, ingests it into SQLite, simulates 28 days
-of APC-style ridership, prints the analytics report, and writes the
-dashboard.
-
-### Live web app
-
-Deploy for free to Vercel + Railway in ~5 minutes: [**DEPLOYMENT.md**](DEPLOYMENT.md)
-
-Once live, you get a shareable link to:
-- View the demo dataset instantly
-- Upload any GTFS feed (zip file) and get a dashboard
-
-## The pipeline, step by step
-
-```bash
-# 1. Get a GTFS feed. Either generate the bundled sample…
-transit-analytics build-sample --out data/gtfs_sample
-
-#    …or download a real one, e.g.
-#    Sound Transit: https://www.soundtransit.org/GTFS-rail/40_gtfs.zip
-#    Amsterdam GVB: http://gtfs.ovapi.nl/gvb/gtfs-kv1cap.zip
-
-# 2. Ingest it (zip or directory) into SQLite
-transit-analytics ingest data/gtfs_sample --db transit.db
-
-# 3. Add ridership — simulated, or real APC counts
-transit-analytics simulate --db transit.db   # auto-picks a window inside the feed's calendar
-transit-analytics simulate --db transit.db --start 2026-03-02 --days 28 --seed 42  # or be explicit
-transit-analytics load-apc counts.csv --db transit.db   # alternative: real data
-
-# 4. Analyze
-transit-analytics report --db transit.db
-transit-analytics dashboard --db transit.db --out dashboard.html
-```
-
-## What you get
-
-**Terminal report** (`report`) and **dashboard** (`dashboard`) cover:
-
-- Headline KPIs — total boardings, average weekday vs weekend boardings,
-  busiest route and stop, network size
-- Daily boardings time series (weekend dips and holiday exceptions visible)
-- Boardings by hour of day, weekday vs weekend profiles
-- Route league table — boardings/day, trips/day, boardings/trip,
-  boardings per revenue hour
-- Busiest stops by boardings and alightings
-- Scheduled weekday headways per route (trips, min/median headway, span)
-- **Route load profile drill-down** — pick a route from a dropdown to see
-  average onboard load by stop, direction 0 (or 1 if 0 has no service)
-- **CSV export** on the daily/route/stop panels — client-side, no server
-  round-trip, works offline in the standalone HTML file too
-- Wide tables scroll inside their own container instead of overflowing the
-  page; the whole dashboard is responsive down to a phone-width viewport
-
-Feed problems are caught before they become a confusing empty dashboard:
-`ingest`/`simulate` validate that required GTFS files and columns are
-present and name exactly what's missing, and `simulate` (with no `--start`)
-auto-detects a representative date window from the feed's own calendar
-instead of assuming a fixed date that might fall outside a real feed's
-service period.
-
-## About the ridership data
-
-GTFS describes *service*, not *demand* — no open GTFS feed contains
-ridership. This project therefore separates the two:
-
-- **`simulate`** generates deterministic, APC-shaped records (boardings,
-  alightings, onboard load per trip-stop) from the schedule itself: demand
-  scales with route mode, stop attraction (how much service a stop sees),
-  peak/off-peak curves, and day type, with seeded Poisson noise. Loads are
-  internally consistent — nobody alights who isn't aboard, and every trip
-  ends empty. Simulated data is labeled `source='simulated'` and flagged on
-  the dashboard.
-- **`load-apc`** ingests real automatic-passenger-counter exports
-  (`service_date, trip_id, stop_id, stop_sequence, boardings, alightings[,load]`)
-  into the same table with `source='apc'`, so the identical analytics run
-  on real counts.
-
-The sample feed's station lists, route names, and rough headways mirror
-the real Sound Transit network, but all schedules and numbers are
-synthetic demo data, not official statistics.
-
-## Project layout
+## How it works
 
 ```
-src/transit_analytics/
-  gtfs.py         GTFS zip/directory → SQLite (times past 24:00 handled)
-  sample_feed.py  synthetic Sound Transit-modeled feed generator
-  ridership.py    APC simulator + real-APC CSV loader
-  analytics.py    metric queries (shared by CLI, dashboard, tests)
-  charts.py       inline-SVG chart builders (line, bar, stat tiles)
-  dashboard.py    single-file HTML dashboard, light/dark, tooltips
-  cli.py          transit-analytics entry point
-tests/            pytest suite (55 tests)
-web/              Next.js frontend (Vercel-ready)
-api/              FastAPI backend (Railway/Fly.io-ready), with an
-                  in-memory LRU cache keyed by upload content hash
+Chicago Data Portal (daily rides) ─┐
+                                   ├─ Python, standard library only ─ site.json ─ Next.js static page
+CTA GTFS feed (timetable) ─────────┘
 ```
 
-## The web app, briefly
+| File | Job |
+|---|---|
+| `src/transit_analytics/fetch.py` | Downloads both ridership datasets and the schedule |
+| `src/transit_analytics/ridership.py` | De-duplicates, averages by day type, finds closed stations |
+| `src/transit_analytics/schedule.py` | Streams about 6M stop times into service hours and midday headways |
+| `src/transit_analytics/build.py` | Joins the two and writes `web/data/site.json` |
+| `web/` | The page. Prerendered, with no backend and no environment variables |
 
-`web/` renders the dashboard returned by the API inside a **sandboxed
-`<iframe srcDoc=...>`**, not `dangerouslySetInnerHTML` — the dashboard's
-own `<script>` (tooltips, CSV export, the route picker) only executes in a
-real document context, so an `innerHTML` injection would silently ship a
-dead dashboard. The iframe self-sizes to its content and re-measures on
-window resize.
+## Decisions worth knowing
 
-`api/` validates + ingests the upload, auto-picks a simulation window
-inside the feed's calendar bounds (`gtfs.pick_simulation_window`), and
-caches the rendered HTML by content hash so re-analyzing the same feed is
-instant. Errors from `gtfs.GTFSValidationError` propagate as specific
-`400` responses (e.g. *"routes.txt is missing required column(s):
-route_id"*) rather than generic failures.
+- **Same months, same day type.** CTA labels each date weekday, Saturday or
+  Sunday/holiday. Averages are only compared within a type, over the same months.
+- **Closed stations are excluded, not scored.** State/Lake recorded almost no
+  entries in 2026. Ranking it as a 99.8% loss would be wrong, so any station
+  with no riders on more than 2% of days in either period is dropped.
+- **Duplicates are removed.** The L dataset repeats 618 station-days from summer 2011.
+- **Midday headway** is four hours divided by the number of buses at the route's
+  best-served stop in one direction, so short-turn trips count where they run.
+- **The prose is tested.** `tests/test_site_data.py` fails if refreshed data
+  no longer supports what the page says.
 
-## Development
+Limits are listed on the page itself: entries aren't trips, boardings per hour
+isn't crowding, and route changes since 2019 aren't adjusted for.
+
+## Run it
 
 ```bash
 pip install -e . pytest
+python -m transit_analytics all    # about 200 MB of downloads into data/raw/
 python -m pytest
+
+cd web && npm install && npm run dev
 ```
+
+The generated `site.json` is committed, so the page runs without the download.
+To deploy, import the repo on Vercel and set the root directory to `web`.
+
+Data provided by Chicago Transit Authority. Independent project, not affiliated
+with or endorsed by CTA.

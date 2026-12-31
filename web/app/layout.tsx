@@ -1,30 +1,20 @@
 import type { Metadata } from 'next'
+import type { ReactNode } from 'react'
+import '@fontsource-variable/libre-franklin'
 import './globals.css'
 
+const title = "Chicago's weekends are back on transit. Its weekdays aren't."
+const description =
+  'Which L stations and bus routes got their riders back since 2019, from CTA daily ridership and the current timetable.'
+
 export const metadata: Metadata = {
-  title: 'Transit Ridership Analytics',
-  description:
-    'Upload any GTFS feed — or explore the bundled Sound Transit-modeled ' +
-    'demo — and get an interactive ridership dashboard.',
-  openGraph: {
-    title: 'Transit Ridership Analytics',
-    description: 'Analyze ridership patterns from any GTFS feed. Instant, interactive dashboards.',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Transit Ridership Analytics',
-    description: 'Analyze ridership patterns from any GTFS feed.',
-  },
-  keywords: ['GTFS', 'transit', 'ridership', 'analytics', 'dashboard', 'public transport'],
-  robots: 'index, follow',
+  title,
+  description,
+  openGraph: { title, description, type: 'article' },
+  twitter: { card: 'summary', title, description },
 }
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body>{children}</body>
