@@ -4,7 +4,9 @@ A data story about which L stations and bus routes got their riders back since
 2019, built from Chicago Transit Authority (CTA) daily ridership and the
 current GTFS timetable.
 
-![The page's headline figures](docs/screenshot.png)
+**Live site: [chicago-ridership.vercel.app](https://chicago-ridership.vercel.app)**
+
+[![The page's headline figures](docs/screenshot.png)](https://chicago-ridership.vercel.app)
 
 ## Findings (January–October 2026 vs the same months of 2019)
 
@@ -61,7 +63,7 @@ cd web && npm install && npm run dev
 ```
 
 The generated `site.json` is committed, so the page runs without the download.
-To deploy, import the repo on Vercel and set the root directory to `web`.
+Vercel builds `web/` and redeploys the live site on every push to the default branch.
 
 Data provided by Chicago Transit Authority. Independent project, not affiliated
 with or endorsed by CTA.
